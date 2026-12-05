@@ -7,6 +7,10 @@ import utils.readInt
 import utils.readNonBlank
 import utils.validGenres
 
+import utils.readOptionalChoice
+import utils.readOptionalInt
+import utils.readOptionalText
+
 class BookConsole(private val bookService: BookService) {
 
     fun run() {
