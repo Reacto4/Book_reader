@@ -6,12 +6,15 @@ import utils.readChoice
 import utils.readInt
 import utils.readNonBlank
 import utils.validGenres
+import service.ReadingService
 
 import utils.readOptionalChoice
 import utils.readOptionalInt
 import utils.readOptionalText
 
-class BookConsole(private val bookService: BookService) {
+class BookConsole(private val bookService: BookService,
+private val readingService: ReadingService
+) {
 
     fun run() {
         while (true) {
@@ -94,9 +97,16 @@ class BookConsole(private val bookService: BookService) {
 
         val id = readInt("Id of the book to delete: ", 1, Int.MAX_VALUE)
         val book = bookService.getById(id)
+        val readingCount = readingService.getReadingsOfBook(id).size
 
-        if (confirm("Delete \"${book.title}\"?")) {
+        var question = "Delete \"${book.title}\"?"
+        if (readingCount > 0) {
+            question = "Delete \"${book.title}\" and $readingCount reading entries linked to it?"
+        }
+
+        if (confirm(question)) {
             bookService.deleteBook(id)
+            readingService.deleteReadingsOfBook(id)
             println("Book deleted.")
         } else {
             println("Cancelled.")
