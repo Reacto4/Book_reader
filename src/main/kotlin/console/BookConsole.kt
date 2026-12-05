@@ -11,6 +11,7 @@ import service.ReadingService
 import utils.readOptionalChoice
 import utils.readOptionalInt
 import utils.readOptionalText
+import model.Book
 
 class BookConsole(private val bookService: BookService,
 private val readingService: ReadingService
@@ -24,6 +25,8 @@ private val readingService: ReadingService
             println("2. List all books")
             println("3. Update book")
             println("4. Delete book")
+            println("5. Search by title or author")
+            println("6. Filter by genre")
             println("0. Back")
 
             val choice = readInt("Choose: ", 0, 4)
@@ -33,6 +36,8 @@ private val readingService: ReadingService
                     2 -> listBooks()
                     3 -> updateBook()
                     4 -> deleteBook()
+                    5 -> searchBooks()
+                    6 -> filterByGenre()
                     0 -> return
                 }
             } catch (e: IllegalArgumentException) {
@@ -124,4 +129,25 @@ private val readingService: ReadingService
         }
         return true
     }
+
+    private fun searchBooks() {
+        val text = readNonBlank("Search title or author: ")
+        printBooks(bookService.searchByText(text))
+    }
+
+    private fun filterByGenre() {
+        val genre = readChoice("Filter by genre:", validGenres)
+        printBooks(bookService.filterByGenre(genre))
+    }
+
+    private fun printBooks(books: List<Book>) {
+        if (books.isEmpty()) {
+            println("No books found.")
+            return
+        }
+        for (book in books) {
+            println(book)
+        }
+    }
+
 }
