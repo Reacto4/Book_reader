@@ -1,0 +1,90 @@
+package console
+
+import service.ReaderService
+import utils.confirm
+import utils.readInt
+import utils.readNonBlank
+
+class ReaderConsole(private val readerService: ReaderService) {
+
+    fun run() {
+        while (true) {
+            println()
+            println("--- READERS ---")
+            println("1. Add reader")
+            println("2. List all readers")
+            println("3. Update reader")
+            println("4. Delete reader")
+            println("0. Back")
+
+            val choice = readInt("Choose: ", 0, 4)
+            try {
+                when (choice) {
+                    1 -> addReader()
+                    2 -> listReaders()
+                    3 -> updateReader()
+                    4 -> deleteReader()
+                    0 -> return
+                }
+            } catch (e: IllegalArgumentException) {
+                println("Error: ${e.message}")
+            }
+        }
+    }
+
+    private fun addReader() {
+        val name = readNonBlank("Name: ")
+        val reader = readerService.addReader(name)
+        println("Reader added: $reader")
+    }
+
+    private fun listReaders() {
+        val readers = readerService.getAll()
+        if (readers.isEmpty()) {
+            println("No readers found.")
+            return
+        }
+        for (reader in readers) {
+            println(reader)
+        }
+    }
+
+    private fun updateReader() {
+        if (!showReaders()) return
+
+        val id = readInt("Id of the reader to update: ", 1, Int.MAX_VALUE)
+        val current = readerService.getById(id)
+
+        println("Updating: $current")
+        val name = readNonBlank("New name: ")
+
+        val reader = readerService.updateReader(id, name)
+        println("Reader updated: $reader")
+    }
+
+    private fun deleteReader() {
+        if (!showReaders()) return
+
+        val id = readInt("Id of the reader to delete: ", 1, Int.MAX_VALUE)
+        val reader = readerService.getById(id)
+
+        if (confirm("Delete ${reader.name}?")) {
+            readerService.deleteReader(id)
+            println("Reader deleted.")
+        } else {
+            println("Cancelled.")
+        }
+    }
+
+    private fun showReaders(): Boolean {
+        val readers = readerService.getAll()
+        if (readers.isEmpty()) {
+            println("No readers found.")
+            return false
+        }
+        for (reader in readers) {
+            println(reader)
+        }
+        return true
+    }
+}
