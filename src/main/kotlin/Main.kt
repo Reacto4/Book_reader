@@ -1,16 +1,24 @@
-package ie.setu
+
 
 import model.Book
 import model.Reader
 import model.Reading
+import service.BookService
 
 fun main() {
-    val book = Book(1, "Dune", "Frank Herbert", "Sci-Fi", 1965, 412)
-    val reader = Reader(1, "Anna")
-    val reading = Reading(1, reader.id, book.id, "Reading", 120, 0, 45)
+    val bookService = BookService()
 
-    println(book)
-    println(reader)
-    println(reading)
+    bookService.addBook("Dune", "Frank Herbert", "Sci-Fi", 1965, 412)
+    bookService.addBook("The Hobbit", "J.R.R. Tolkien", "Fantasy", 1937, 310)
+
+    for (book in bookService.getAll()) println(book)
+
+    println(bookService.searchByText("tolkien"))
+
+    try {
+        bookService.addBook("Plonti", "Nobody", "Fantasyy", 20000, -100)
+    } catch (e: IllegalArgumentException) {
+        println("Error: ${e.message}")
+    }
 
 }
