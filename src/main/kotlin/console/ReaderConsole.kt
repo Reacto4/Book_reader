@@ -4,8 +4,10 @@ import service.ReaderService
 import utils.confirm
 import utils.readInt
 import utils.readNonBlank
+import service.ReadingService
 
-class ReaderConsole(private val readerService: ReaderService) {
+class ReaderConsole(private val readerService: ReaderService,
+    private val readingService: ReadingService) {
 
     fun run() {
         while (true) {
@@ -67,9 +69,16 @@ class ReaderConsole(private val readerService: ReaderService) {
 
         val id = readInt("Id of the reader to delete: ", 1, Int.MAX_VALUE)
         val reader = readerService.getById(id)
+        val readingCount = readingService.getReadingsOfReader(id).size
 
-        if (confirm("Delete ${reader.name}?")) {
+        var question = "Delete ${reader.name}?"
+        if (readingCount > 0) {
+            question = "Delete ${reader.name} and $readingCount reading entries linked to them?"
+        }
+
+        if (confirm(question)) {
             readerService.deleteReader(id)
+            readingService.deleteReadingsOfReader(id)
             println("Reader deleted.")
         } else {
             println("Cancelled.")
