@@ -12,8 +12,8 @@ fun main() {
     val readerService = ReaderService()
     val readingService = ReadingService(bookService, readerService)
 
-    val bookConsole = BookConsole(bookService)
-    val readerConsole = ReaderConsole(readerService)
+    val bookConsole = BookConsole(bookService, readingService)
+    val readerConsole = ReaderConsole(readerService, readingService)
     val readingConsole = ReadingConsole(bookService, readerService, readingService)
     val timeConsole = TimeConsole(bookService, readerService, readingService)
 

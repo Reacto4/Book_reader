@@ -6,12 +6,16 @@ import utils.readChoice
 import utils.readInt
 import utils.readNonBlank
 import utils.validGenres
+import service.ReadingService
 
 import utils.readOptionalChoice
 import utils.readOptionalInt
 import utils.readOptionalText
+import model.Book
 
-class BookConsole(private val bookService: BookService) {
+class BookConsole(private val bookService: BookService,
+private val readingService: ReadingService
+) {
 
     fun run() {
         while (true) {
@@ -21,6 +25,8 @@ class BookConsole(private val bookService: BookService) {
             println("2. List all books")
             println("3. Update book")
             println("4. Delete book")
+            println("5. Search by title or author")
+            println("6. Filter by genre")
             println("0. Back")
 
             val choice = readInt("Choose: ", 0, 4)
@@ -30,6 +36,8 @@ class BookConsole(private val bookService: BookService) {
                     2 -> listBooks()
                     3 -> updateBook()
                     4 -> deleteBook()
+                    5 -> searchBooks()
+                    6 -> filterByGenre()
                     0 -> return
                 }
             } catch (e: IllegalArgumentException) {
@@ -94,9 +102,16 @@ class BookConsole(private val bookService: BookService) {
 
         val id = readInt("Id of the book to delete: ", 1, Int.MAX_VALUE)
         val book = bookService.getById(id)
+        val readingCount = readingService.getReadingsOfBook(id).size
 
-        if (confirm("Delete \"${book.title}\"?")) {
+        var question = "Delete \"${book.title}\"?"
+        if (readingCount > 0) {
+            question = "Delete \"${book.title}\" and $readingCount reading entries linked to it?"
+        }
+
+        if (confirm(question)) {
             bookService.deleteBook(id)
+            readingService.deleteReadingsOfBook(id)
             println("Book deleted.")
         } else {
             println("Cancelled.")
@@ -114,4 +129,25 @@ class BookConsole(private val bookService: BookService) {
         }
         return true
     }
+
+    private fun searchBooks() {
+        val text = readNonBlank("Search title or author: ")
+        printBooks(bookService.searchByText(text))
+    }
+
+    private fun filterByGenre() {
+        val genre = readChoice("Filter by genre:", validGenres)
+        printBooks(bookService.filterByGenre(genre))
+    }
+
+    private fun printBooks(books: List<Book>) {
+        if (books.isEmpty()) {
+            println("No books found.")
+            return
+        }
+        for (book in books) {
+            println(book)
+        }
+    }
+
 }
