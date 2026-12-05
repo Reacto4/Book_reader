@@ -1,6 +1,6 @@
 package model
 
-data class ReadingStatus (
+data class Reading(
     val id: Int,
     val readerId: Int,
     val bookId: Int,
