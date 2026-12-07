@@ -1,5 +1,6 @@
 package console
 
+import utils.printHeader
 import utils.readInt
 
 class MainMenu(
@@ -12,9 +13,7 @@ class MainMenu(
     fun run() {
         while (true) {
             println()
-            println("=============================")
-            println("   FAMILY BOOK TRACKER")
-            println("=============================")
+            printHeader("FAMILY BOOK TRACKER")
             println("1. Books")
             println("2. Readers")
             println("3. Reading")

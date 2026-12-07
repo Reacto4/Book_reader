@@ -8,10 +8,11 @@ import utils.readNonBlank
 import utils.validGenres
 import service.ReadingService
 
-import utils.readOptionalChoice
+/* import utils.readOptionalChoice
 import utils.readOptionalInt
-import utils.readOptionalText
+import utils.readOptionalText */
 import model.Book
+import utils.printHeader
 
 class BookConsole(private val bookService: BookService,
 private val readingService: ReadingService
@@ -19,8 +20,7 @@ private val readingService: ReadingService
 
     fun run() {
         while (true) {
-            println()
-            println("--- BOOKS ---")
+            printHeader("Main menu > Books")
             println("1. Add book")
             println("2. List all books")
             println("3. Update book")
@@ -29,7 +29,7 @@ private val readingService: ReadingService
             println("6. Filter by genre")
             println("0. Back")
 
-            val choice = readInt("Choose: ", 0, 4)
+            val choice = readInt("Choose: ", 0, 6)
             try {
                 when (choice) {
                     1 -> addBook()
