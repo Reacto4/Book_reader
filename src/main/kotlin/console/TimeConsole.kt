@@ -20,7 +20,7 @@ class TimeConsole(
         for (reader in readers) {
             println(reader)
         }
-        val readerId = readInt("Reader id: ", 1, Int.MAX_VALUE)
+        val readerId = readInt("Reader id: ", 1, readers.size)
         val reader = readerService.getById(readerId)
 
         val readings = readingService.getReadingsOfReader(readerId)
@@ -51,6 +51,20 @@ class TimeConsole(
             return
         }
 
+        println("--- READERS AND THEIR BOOKS ---")
+        for (reader in readers) {
+            println(reader.name)
+            val readings = readingService.getReadingsOfReader(reader.id)
+            if (readings.isEmpty()) {
+                println("   no books yet")
+            }
+            for (reading in readings) {
+                val book = bookService.getById(reading.bookId)
+                val percent = reading.pagesRead * 100 / book.pageCount
+                println("   \"${book.title}\" - ${reading.pagesRead}/${book.pageCount} pages ($percent%) - ${reading.status}")
+            }
+        }
+
         var familyMinutes = 0
         println("--- READING TIME ---")
         for (reader in readers) {
@@ -59,5 +73,6 @@ class TimeConsole(
             println("${reader.name}: ${"%.1f".format(minutes / 60.0)} hours ($minutes min)")
         }
         println("Family total: ${"%.1f".format(familyMinutes / 60.0)} hours ($familyMinutes min)")
+
     }
 }

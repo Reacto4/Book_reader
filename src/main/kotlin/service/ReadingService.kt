@@ -19,7 +19,7 @@ class ReadingService(
     private val readings = mutableListOf<Reading>()
 
     private val json = Json { prettyPrint = true }
-    private val filePath = "data/books.json"
+    private val filePath = "data/readings.json"
 
     init {
         load()
