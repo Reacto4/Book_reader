@@ -2,7 +2,7 @@
 
 A small console app, written in Kotlin, for keeping track of which books the family is reading, who's reading what, how far they've got and how long they've spent at it.
 
-I built it as a college assignment, so it's a beginner project, but it's grand and it works.
+I built it as an assignment, so it's a beginner project.
 
 ---
 
@@ -41,15 +41,7 @@ I built it as a college assignment, so it's a beginner project, but it's grand a
 | **5. Stats** | See each reader's books with pages read, plus hours read per reader and for the whole family. |
 | **0. Exit** | Close the app (inside a submenu, 0 takes you back). |
 
-### A wee example
 
-```
-Anna is reading "Dune" (200/412 pages, 48%)
-Anna finished "The Hobbit" (rated 4/5)
-Tom wants to read "Emma"
-```
-
----
 
 ## How the data fits together
 
@@ -131,28 +123,7 @@ The services throw an error with a clear message when a rule is broken. The cons
 
 ---
 
-## How to run it
 
-1. Install **IntelliJ IDEA** and a **JDK** (IntelliJ can download one for you).
-2. Clone the project:
-   ```
-   git clone https://github.com/Reacto4/Book_reader.git
-   ```
-3. Open the folder in IntelliJ and let **Gradle** finish syncing.
-4. Open `src/main/kotlin/Main.kt` and click the green arrow beside `fun main()`.
-5. Use the menu by typing a number and pressing Enter.
-
-### Where is my data saved?
-
-In a `data` folder next to the project, created automatically the first time you add something:
-
-- `data/books.json`
-- `data/readers.json`
-- `data/readings.json`
-
-You can open them in IntelliJ to see what's saved. If you delete the `data` folder, the app just starts again with empty lists.
-
----
 
 ## What it's built with
 
@@ -162,25 +133,6 @@ You can open them in IntelliJ to see what's saved. If you delete the `data` fold
 
 ---
 
-## How I worked (GitHub flow)
-
-I used GitHub flow, one small piece at a time:
-
-1. Create an **issue** for the piece of work.
-2. Make a **branch** named after it, like `9-delete-cascade`.
-3. Commit small changes as I go.
-4. Open a **pull request** with `Closes #9` in the description.
-5. Merge it into `master`, and the issue closes itself.
-
----
-
-## What I'd improve next
-
-- Add **JUnit 5 tests** for the services (none written yet).
-- Move the JSON saving into one `JsonStorage` class, because the load and save code is repeated in each service at the moment.
-- Add a few extras, like a family leaderboard and the average rating per book.
-
----
 
 ## Author
 
