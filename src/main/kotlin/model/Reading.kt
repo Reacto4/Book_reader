@@ -1,5 +1,9 @@
 package model
 
+import kotlinx.serialization.Serializable
+
+@Serializable
+
 data class Reading(
     val id: Int,
     val readerId: Int,

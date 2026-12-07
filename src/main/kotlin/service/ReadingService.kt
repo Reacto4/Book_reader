@@ -6,11 +6,24 @@ import utils.STATUS_READING
 import utils.STATUS_TO_READ
 import utils.validStatuses
 
+import kotlinx.serialization.decodeFromString
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
+import utils.readTextFile
+import utils.writeTextFile
+
 class ReadingService(
     private val bookService: BookService,
     private val readerService: ReaderService
 ) {
     private val readings = mutableListOf<Reading>()
+
+    private val json = Json { prettyPrint = true }
+    private val filePath = "data/readings.json"
+
+    init {
+        load()
+    }
 
     fun startReading(readerId: Int, bookId: Int): Reading {
         readerService.getById(readerId)
@@ -24,6 +37,7 @@ class ReadingService(
 
         val reading = Reading(nextId(), readerId, bookId, STATUS_TO_READ, 0, 0, 0)
         readings.add(reading)
+        save()
         return reading
     }
 
@@ -61,6 +75,7 @@ class ReadingService(
             reading.status = if (pagesRead > 0) STATUS_READING else STATUS_TO_READ
             reading.rating = 0
         }
+        save()
         return reading
     }
 
@@ -78,6 +93,7 @@ class ReadingService(
                 reading.pagesRead = 0
             }
         }
+        save()
         return reading
     }
 
@@ -88,6 +104,7 @@ class ReadingService(
             throw IllegalArgumentException("Only finished books can be rated.")
         }
         reading.rating = rating
+        save()
         return reading
     }
 
@@ -95,6 +112,7 @@ class ReadingService(
         require(minutes > 0) { "Minutes must be greater than 0." }
         val reading = getById(id)
         reading.totalMinutes = reading.totalMinutes + minutes
+        save()
         return reading
     }
 
@@ -111,14 +129,17 @@ class ReadingService(
     fun deleteReading(id: Int) {
         val reading = getById(id)
         readings.remove(reading)
+        save()
     }
 
     fun deleteReadingsOfBook(bookId: Int) {
         readings.removeAll { it.bookId == bookId }
+        save()
     }
 
     fun deleteReadingsOfReader(readerId: Int) {
         readings.removeAll { it.readerId == readerId }
+        save()
     }
 
     private fun nextId(): Int {
@@ -127,5 +148,19 @@ class ReadingService(
             if (reading.id > highest) highest = reading.id
         }
         return highest + 1
+    }
+
+    private fun load() {
+        val text = readTextFile(filePath)
+        if (text.isBlank()) return
+        try {
+            readings.addAll(json.decodeFromString<List<Reading>>(text))
+        } catch (e: Exception) {
+            println("Could not read $filePath, starting with an empty list.")
+        }
+    }
+
+    private fun save() {
+        writeTextFile(filePath, json.encodeToString<List<Reading>>(readings))
     }
 }

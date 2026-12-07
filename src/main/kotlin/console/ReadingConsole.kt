@@ -7,6 +7,7 @@ import service.ReadingService
 import utils.STATUS_FINISHED
 import utils.STATUS_READING
 import utils.confirm
+import utils.printHeader
 import utils.readChoice
 import utils.readInt
 import utils.validStatuses
@@ -19,8 +20,7 @@ class ReadingConsole(
 
     fun run() {
         while (true) {
-            println()
-            println("--- READING ---")
+            printHeader("Main menu > Reading")
             println("1. Add a book to a reader")
             println("2. Show a reader's books")
             println("3. Update status / pages / rating")

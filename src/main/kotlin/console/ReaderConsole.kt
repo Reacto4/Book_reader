@@ -5,14 +5,14 @@ import utils.confirm
 import utils.readInt
 import utils.readNonBlank
 import service.ReadingService
+import utils.printHeader
 
 class ReaderConsole(private val readerService: ReaderService,
     private val readingService: ReadingService) {
 
     fun run() {
         while (true) {
-            println()
-            println("--- READERS ---")
+            printHeader("Main menu > Readers")
             println("1. Add reader")
             println("2. List all readers")
             println("3. Update reader")

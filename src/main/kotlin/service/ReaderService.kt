@@ -1,15 +1,27 @@
 package service
 
+import kotlinx.serialization.decodeFromString
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 import model.Reader
+import utils.readTextFile
+import utils.writeTextFile
 
 class ReaderService {
     private val readers = mutableListOf<Reader>()
+    private val json = Json { prettyPrint = true }
+    private val filePath = "data/readers.json"
+
+    init {
+        load()
+    }
 
     fun addReader(name: String): Reader {
         validate(name)
         checkDuplicate(name, 0)
         val reader = Reader(nextId(), name.trim())
         readers.add(reader)
+        save()
         return reader
     }
 
@@ -29,12 +41,14 @@ class ReaderService {
         val reader = getById(id)
         checkDuplicate(name, id)
         reader.name = name.trim()
+        save()
         return reader
     }
 
     fun deleteReader(id: Int) {
         val reader = getById(id)
         readers.remove(reader)
+        save()
     }
 
     fun searchByName(text: String): List<Reader> {
@@ -59,5 +73,19 @@ class ReaderService {
             if (reader.id > highest) highest = reader.id
         }
         return highest + 1
+    }
+
+    private fun load() {
+        val text = readTextFile(filePath)
+        if (text.isBlank()) return
+        try {
+            readers.addAll(json.decodeFromString<List<Reader>>(text))
+        } catch (e: Exception) {
+            println("Could not read $filePath, starting with an empty list.")
+        }
+    }
+
+    private fun save() {
+        writeTextFile(filePath, json.encodeToString<List<Reader>>(readers))
     }
 }

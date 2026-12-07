@@ -2,14 +2,26 @@ package service
 
 import model.Book
 import utils.validGenres
+import kotlinx.serialization.decodeFromString
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
+import utils.readTextFile
+import utils.writeTextFile
 
 class BookService {
     private val books = mutableListOf<Book>()
+    private val json = Json { prettyPrint = true }
+    private val filePath = "data/books.json"
+
+    init {
+        load()
+    }
 
     fun addBook(title: String, author: String, genre: String, year: Int, pageCount: Int): Book {
         validate(title, author, genre, year, pageCount)
         val book = Book(nextId(), title.trim(), author.trim(), genre, year, pageCount)
         books.add(book)
+        save()
         return book
     }
 
@@ -32,12 +44,14 @@ class BookService {
         book.genre = genre
         book.year = year
         book.pageCount = pageCount
+        save()
         return book
     }
 
     fun deleteBook(id: Int) {
         val book = getById(id)
         books.remove(book)
+        save()
     }
 
     fun searchByText(text: String): List<Book> {
@@ -64,5 +78,19 @@ class BookService {
             if (book.id > highest) highest = book.id
         }
         return highest + 1
+    }
+
+    private fun load() {
+        val text = readTextFile(filePath)
+        if (text.isBlank()) return
+        try {
+            books.addAll(json.decodeFromString<List<Book>>(text))
+        } catch (e: Exception) {
+            println("Could not read $filePath, starting with an empty list.")
+        }
+    }
+
+    private fun save() {
+        writeTextFile(filePath, json.encodeToString<List<Book>>(books))
     }
 }
